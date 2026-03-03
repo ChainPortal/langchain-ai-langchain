@@ -630,8 +630,8 @@ class TestComposition:
 
         result = agent.invoke({"messages": [HumanMessage("Hi")]})
 
-        assert result.get("structured_response") == {"key": "value"}
-        messages = result["messages"]
+        assert result.value.get("structured_response") == {"key": "value"}
+        messages = result.value["messages"]
         assert len(messages) == 2
         assert messages[1].content == "Hello"
 

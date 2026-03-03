@@ -94,7 +94,8 @@ def test_create_agent_invoke(
     )
 
     thread1 = {"configurable": {"thread_id": "1"}}
-    assert agent_one.invoke({"messages": ["hello"]}, thread1) == {
+    result = agent_one.invoke({"messages": ["hello"]}, thread1)
+    assert result.value == {
         "messages": [
             _AnyIdHumanMessage(content="hello"),
             AIMessage(
@@ -195,7 +196,8 @@ def test_create_agent_jump(
         assert agent_one.get_graph().draw_mermaid() == snapshot
 
     thread1 = {"configurable": {"thread_id": "1"}}
-    assert agent_one.invoke({"messages": []}, thread1) == {"messages": []}
+    result = agent_one.invoke({"messages": []}, thread1)
+    assert result.value == {"messages": []}
     assert calls == ["NoopSeven.before_model", "NoopEight.before_model"]
 
 
@@ -693,7 +695,7 @@ async def test_create_agent_async_jump() -> None:
 
     result = await agent.ainvoke({"messages": []})
 
-    assert result == {"messages": []}
+    assert result.value == {"messages": []}
     assert calls == ["AsyncMiddlewareOne.abefore_model", "AsyncMiddlewareTwo.abefore_model"]
 
 
