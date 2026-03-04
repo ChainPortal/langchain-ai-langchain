@@ -938,6 +938,51 @@ def test_with_structured_output(
     )
 
 
+def test_with_structured_output_bind_tools_available() -> None:
+    """Test that bind_tools is available after with_structured_output."""
+
+    class ResponseModel(BaseModel):
+        answer: str
+
+    llm = ChatOpenAI(model="gpt-4o-mini", api_key=SecretStr("fake-key"))
+    structured_llm = llm.with_structured_output(ResponseModel)
+    assert hasattr(structured_llm, "bind_tools")
+    assert callable(structured_llm.bind_tools)
+
+
+def test_with_structured_output_preserves_runnable_interface() -> None:
+    """Test that the wrapper preserves the Runnable interface."""
+
+    class ResponseModel(BaseModel):
+        answer: str
+
+    llm = ChatOpenAI(model="gpt-4o-mini", api_key=SecretStr("fake-key"))
+    structured_llm = llm.with_structured_output(ResponseModel)
+
+    assert hasattr(structured_llm, "invoke")
+    assert hasattr(structured_llm, "ainvoke")
+    assert hasattr(structured_llm, "stream")
+    assert hasattr(structured_llm, "astream")
+    assert hasattr(structured_llm, "batch")
+    assert hasattr(structured_llm, "abatch")
+
+
+def test_with_structured_output_bind_tools_sets_include_raw() -> None:
+    """Test that calling bind_tools sets include_raw=True."""
+
+    class ResponseModel(BaseModel):
+        answer: str
+
+    def dummy_tool(x: str) -> str:
+        """A dummy tool."""
+        return x
+
+    llm = ChatOpenAI(model="gpt-4o-mini", api_key=SecretStr("fake-key"))
+    structured_llm = llm.with_structured_output(ResponseModel)
+    with_tools = structured_llm.bind_tools([dummy_tool])  # type: ignore[attr-defined]
+    assert with_tools.include_raw is True
+
+
 def test_get_num_tokens_from_messages() -> None:
     llm = ChatOpenAI(model="gpt-4o")
     messages = [
