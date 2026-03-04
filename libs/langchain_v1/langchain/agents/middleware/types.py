@@ -38,6 +38,7 @@ from typing_extensions import NotRequired, Required, TypedDict, TypeVar, Unpack
 
 if TYPE_CHECKING:
     from langchain_core.language_models.chat_models import BaseChatModel
+    from langchain_core.runnables import RunnableConfig
     from langchain_core.tools import BaseTool
     from langgraph.runtime import Runtime
     from langgraph.types import Command
@@ -83,6 +84,7 @@ class _ModelRequestOverrides(TypedDict, total=False):
     response_format: ResponseFormat[Any] | None
     model_settings: dict[str, Any]
     state: AgentState[Any]
+    config: RunnableConfig
 
 
 @dataclass(init=False)
@@ -101,6 +103,7 @@ class ModelRequest(Generic[ContextT]):
     response_format: ResponseFormat[Any] | None
     state: AgentState[Any]
     runtime: Runtime[ContextT]
+    config: RunnableConfig | None
     model_settings: dict[str, Any] = field(default_factory=dict)
 
     def __init__(
@@ -116,6 +119,7 @@ class ModelRequest(Generic[ContextT]):
         state: AgentState[Any] | None = None,
         runtime: Runtime[ContextT] | None = None,
         model_settings: dict[str, Any] | None = None,
+        config: RunnableConfig | None = None,
     ) -> None:
         """Initialize ModelRequest with backward compatibility for system_prompt.
 
@@ -130,6 +134,7 @@ class ModelRequest(Generic[ContextT]):
             model_settings: Additional model settings.
             system_message: System message instance (preferred).
             system_prompt: System prompt string (deprecated, converted to SystemMessage).
+            config: RunnableConfig object.
 
         Raises:
             ValueError: If both `system_prompt` and `system_message` are provided.
@@ -153,6 +158,7 @@ class ModelRequest(Generic[ContextT]):
             self.state = state if state is not None else {"messages": []}
             self.runtime = runtime  # type: ignore[assignment]
             self.model_settings = model_settings if model_settings is not None else {}
+            self.config = config
 
     @property
     def system_prompt(self) -> str | None:
